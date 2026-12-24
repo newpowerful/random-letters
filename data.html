@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>随机字母数据库记录总览 · 管理版</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(145deg, #f0f4fa 0%, #e6ecf5 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;      /* 顶部靠上 */
+    justify-content: center;
+    padding: 24px 16px 32px;
+    color: #1e293b;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border-radius: 36px;
+    padding: 26px 22px 28px;
+    box-shadow: 0 24px 40px -16px rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+  h1 {
+    font-size: 1.7rem; font-weight: 700; color: #0f172a;
+    display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+  }
+  h1 span {
+    background: linear-gradient(145deg, #0f766e, #115e59);
+    font-size: 0.85rem; padding: 5px 12px; border-radius: 60px;
+    color: white; font-weight: 500; line-height: 1;
+  }
+  .desc { color: #64748b; font-size: 0.85rem; margin-bottom: 20px; }
+
+  .gate {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    padding: 30px 12px; text-align: center;
+  }
+  .gate h2 { font-size: 1.3rem; color: #0f172a; font-weight: 650; }
+  .gate p { font-size: 0.85rem; color: #64748b; max-width: 340px; }
+  .gate-input {
+    width: 100%; max-width: 300px; padding: 14px 18px;
+    border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-size: 0.95rem; text-align: center;
+    letter-spacing: 3px; outline: none;
+  }
+  .gate-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .gate-btn {
+    padding: 14px 28px; border-radius: 40px; border: none;
+    background: linear-gradient(145deg, #2563eb, #1e40af);
+    color: white; font-weight: 650; font-size: 0.95rem;
+    cursor: pointer; font-family: inherit;
+  }
+  .gate-btn:active { transform: scale(0.97); }
+  .gate-error { color: #b91c1c; font-size: 0.8rem; min-height: 1.2em; }
+
+  .content { display: none; }
+  .content.show { display: block; }
+
+  .filter-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 14px;
+  }
+  .filter-btn {
+    padding: 8px 16px; border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-weight: 600; font-size: 0.82rem;
+    color: #475569; cursor: pointer; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .filter-btn.active {
+    background: #2563eb; border-color: #2563eb; color: white;
+    box-shadow: 0 6px 12px -8px #2563eb80;
+  }
+  .filter-btn:active { transform: scale(0.95); }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    margin-bottom: 18px;
+  }
+  .btn {
+    padding: 12px 20px; border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-weight: 600; font-size: 0.9rem;
+    color: #1e293b; cursor: pointer; transition: all 0.15s;
+    font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.96); background: #f1f6fd; }
+  .btn.primary {
+    background: linear-gradient(145deg, #2563eb, #1e40af);
+    border: none; color: white;
+  }
+  .stats {
+    background: #f1f6fd; border-radius: 30px; padding: 8px 16px;
+    font-size: 0.8rem; color: #1e4b8c; font-weight: 600;
+    margin-left: auto;
+  }
+  .search-input {
+    flex: 1; min-width: 180px; padding: 12px 16px;
+    border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-size: 0.9rem; outline: none;
+    font-family: inherit; color: #0b1e33;
+  }
+  .search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+
+  /* 表格区域：内部滚动 + 表头固定 */
+  .table-wrap {
+    background: #f9fcff; border-radius: 24px; padding: 0 8px 8px;
+    border: 1px solid #e6edf5;
+    max-height: 68vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+  .table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+  .table-wrap::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+  .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #f9fcff;
+    text-align: left; padding: 14px 12px;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+    color: #64748b; font-weight: 600;
+    border-bottom: 1px solid #e2e8f0; white-space: nowrap;
+    box-shadow: 0 1px 0 #e2e8f0;
+  }
+  tbody td {
+    padding: 12px 12px; border-bottom: 1px solid #eef2f6;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fbff; }
+
+  .code {
+    font-family: 'SF Mono','Fira Code',monospace;
+    font-weight: 700; font-size: 1.05rem; color: #0b1e33;
+    letter-spacing: 2px;
+  }
+  .len-badge {
+    display: inline-block; background: #eef2ff; color: #1e40af;
+    border-radius: 30px; padding: 3px 10px; font-size: 0.72rem;
+    font-weight: 600; white-space: nowrap;
+  }
+  .time {
+    font-size: 0.8rem; color: #475569; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .action-cell { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .copy-mini {
+    background: #f1f6fd; border: 1px solid #dbe1e9; border-radius: 30px;
+    padding: 5px 12px; font-size: 0.75rem; font-weight: 600;
+    color: #1e40af; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .copy-mini:active { background: #e0edfe; transform: scale(0.95); }
+  .delete-mini {
+    background: #fef2f2; border: 1px solid #fecaca; border-radius: 30px;
+    padding: 5px 12px; font-size: 0.75rem; font-weight: 600;
+    color: #b91c1c; cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .delete-mini:active { background: #fee2e2; transform: scale(0.95); }
+  .delete-mini:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .empty, .loading, .error { padding: 30px 10px; text-align: center; font-size: 0.9rem; }
+  .loading { color: #64748b; }
+  .empty { color: #94a3b8; font-style: italic; }
+  .error { color: #b91c1c; }
+
+  /* 手机端优化 */
+  @media (max-width: 520px) {
+    body { padding: 14px 12px 24px; }
+    .wrap { padding: 20px 14px 22px; border-radius: 28px; }
+    h1 { font-size: 1.45rem; }
+    .desc { font-size: 0.8rem; margin-bottom: 14px; }
+    thead th, tbody td { padding: 10px 8px; }
+    .code { font-size: 0.95rem; letter-spacing: 1px; }
+    .time { font-size: 0.7rem; }
+    .filter-btn { padding: 7px 13px; font-size: 0.78rem; }
+    .gate { padding: 20px 8px; }
+    .gate h2 { font-size: 1.15rem; }
+    .gate-input { padding: 12px 16px; font-size: 0.9rem; }
+    .gate-btn { padding: 12px 24px; font-size: 0.9rem; }
+    .btn { padding: 10px 14px; font-size: 0.85rem; }
+    .stats { padding: 6px 12px; font-size: 0.75rem; margin-left: 0; }
+    .toolbar { gap: 8px; }
+    .search-input { min-width: 140px; padding: 10px 14px; font-size: 0.85rem; }
+    .table-wrap { max-height: 62vh; padding: 0 4px 6px; border-radius: 18px; }
+    .copy-mini, .delete-mini { padding: 5px 10px; font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📚 随机字母数据库记录总览 <span>管理版</span></h1>
+
+  <div class="gate" id="gate">
+    <h2>🔒 需要访问密码</h2>
+    <p>请输入访问密码以查看数据库记录。密码仅用于本页面验证，不会上传或记录。</p>
+    <input type="password" class="gate-input" id="gateInput" placeholder="输入访问密码" autocomplete="off">
+    <button class="gate-btn" id="gateBtn">验证并进入</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+
+  <div class="content" id="content">
+    <div class="desc">读取 Supabase <code>records</code> 表。单条删除需输入删除密码，删除后不可恢复。</div>
+
+    <div class="filter-row" id="lengthFilterRow">
+      <button class="filter-btn active" data-len="all">全部</button>
+      <button class="filter-btn" data-len="2">2位</button>
+      <button class="filter-btn" data-len="3">3位</button>
+      <button class="filter-btn" data-len="4">4位</button>
+      <button class="filter-btn" data-len="5">5位</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-input" id="searchInput" placeholder="按字母筛选（如 AB）">
+      <button class="btn primary" id="refreshBtn">🔄 刷新数据</button>
+      <div class="stats" id="stats">加载中...</div>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>组合</th>
+            <th>位数</th>
+            <th>写入时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="5" class="loading">正在读取数据库...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SUPABASE_URL = 'https://hatrmwihaulmhijcogda.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_yzVljpqrWNDdnsNUmAVo6g__bNin3tS';
+  const API_RECORDS = `${SUPABASE_URL}/rest/v1/records`;
+  const API_RPC = `${SUPABASE_URL}/rest/v1/rpc`;
+
+  const PAGE_PASSWORD = 'view123456';
+
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`
+  };
+
+  const gate = document.getElementById('gate');
+  const gateInput = document.getElementById('gateInput');
+  const gateBtn = document.getElementById('gateBtn');
+  const gateError = document.getElementById('gateError');
+  const content = document.getElementById('content');
+  const tableBody = document.getElementById('tableBody');
+  const tableWrap = document.getElementById('tableWrap');
+  const stats = document.getElementById('stats');
+  const refreshBtn = document.getElementById('refreshBtn');
+  const searchInput = document.getElementById('searchInput');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+
+  let allRecords = [];
+  let selectedLength = 'all';
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  async function fetchRecords() {
+    tableBody.innerHTML = '<tr><td colspan="5" class="loading">正在读取数据库...</td></tr>';
+    stats.textContent = '加载中...';
+    tableWrap.scrollTop = 0;
+    try {
+      const url = `${API_RECORDS}?select=id,code,length,created_at&order=created_at.desc`;
+      const res = await fetch(url, { headers });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      allRecords = data;
+      render();
+    } catch (e) {
+      console.error(e);
+      tableBody.innerHTML = `<tr><td colspan="5" class="error">加载失败：${e.message}</td></tr>`;
+      stats.textContent = '加载失败';
+    }
+  }
+
+  async function deleteRecord(id, code) {
+    const pwd = prompt(`删除组合 "${code}" 需要输入删除密码：`);
+    if (pwd === null) return;
+    if (!pwd) { alert('密码不能为空'); return; }
+
+    try {
+      const res = await fetch(`${API_RPC}/delete_record_with_password`, {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ record_id: id, delete_pwd: pwd })
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || '删除失败');
+      }
+      const ok = await res.json();
+      if (ok === true) {
+        allRecords = allRecords.filter(r => r.id !== id);
+        render();
+      } else {
+        alert('删除密码错误，操作已拒绝');
+      }
+    } catch (e) {
+      alert('删除失败：' + e.message);
+    }
+  }
+
+  function render() {
+    const keyword = (searchInput.value || '').trim().toUpperCase();
+    let filtered = allRecords;
+
+    if (selectedLength !== 'all') {
+      const lenNum = parseInt(selectedLength, 10);
+      filtered = filtered.filter(r => r.length === lenNum);
+    }
+    if (keyword) {
+      filtered = filtered.filter(r => r.code.includes(keyword));
+    }
+
+    const lenLabel = selectedLength === 'all' ? '全部位数' : `${selectedLength}位`;
+    stats.textContent = `共 ${allRecords.length} 条 · ${lenLabel}` +
+      (filtered.length !== allRecords.length ? ` · 筛选出 ${filtered.length} 条` : '');
+
+    if (filtered.length === 0) {
+      tableBody.innerHTML = `<tr><td colspan="5" class="empty">${keyword || selectedLength !== 'all' ? '没有匹配的记录' : '数据库中暂无记录'}</td></tr>`;
+      return;
+    }
+
+    tableBody.innerHTML = filtered.map((r, idx) => {
+      return `<tr>
+        <td style="color:#94a3b8;font-size:0.78rem;">${idx + 1}</td>
+        <td><span class="code">${r.code}</span></td>
+        <td><span class="len-badge">${r.length} 位</span></td>
+        <td><span class="time">${formatTime(new Date(r.created_at).getTime())}</span></td>
+        <td>
+          <div class="action-cell">
+            <button class="copy-mini" data-code="${r.code}">📋 复制</button>
+            <button class="delete-mini" data-id="${r.id}" data-code="${r.code}">🗑️ 删除</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    tableWrap.scrollTop = 0;
+  }
+
+  async function copyText(text) {
+    const lower = text.toLowerCase();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(lower);
+        return true;
+      }
+      throw new Error('no clipboard');
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lower;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e2) {
+        return false;
+      }
+    }
+  }
+
+  gateBtn.addEventListener('click', () => {
+    const val = gateInput.value;
+    if (val === PAGE_PASSWORD) {
+      gate.style.display = 'none';
+      content.classList.add('show');
+      fetchRecords();
+    } else {
+      gateError.textContent = '密码错误，请重试';
+      gateInput.value = '';
+    }
+  });
+  gateInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') gateBtn.click();
+  });
+
+  refreshBtn.addEventListener('click', fetchRecords);
+  searchInput.addEventListener('input', render);
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedLength = btn.dataset.len;
+      render();
+    });
+  });
+
+  tableBody.addEventListener('click', async (e) => {
+    const copyBtn = e.target.closest('.copy-mini');
+    if (copyBtn) {
+      const code = copyBtn.getAttribute('data-code');
+      const original = copyBtn.textContent;
+      const ok = await copyText(code);
+      copyBtn.textContent = ok ? '✓ 已复制' : '✗ 失败';
+      setTimeout(() => { copyBtn.textContent = original; }, 1500);
+      return;
+    }
+
+    const delBtn = e.target.closest('.delete-mini');
+    if (delBtn) {
+      const id = parseInt(delBtn.getAttribute('data-id'), 10);
+      const code = delBtn.getAttribute('data-code');
+      if (!id || !code) return;
+      delBtn.disabled = true;
+      await deleteRecord(id, code);
+      delBtn.disabled = false;
+      return;
+    }
+  });
+})();
+</script>
+</body>
+</html>

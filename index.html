@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>随机字母生成器 · 云端同步记录 | 支持2-5位字母组合</title>
+<meta name="description" content="在线随机字母生成器，支持2至5位大写字母组合，自动排除已生成记录，云端同步、跨设备共享，支持自定义排除字母、手动写入预留组合、一键复制转小写。">
+<meta name="keywords" content="随机字母生成器,随机字母,不重复字母,字母组合生成,2位字母,3位字母,4位字母,5位字母,云端记录,跨设备同步">
+<meta name="author" content="Random Creative">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://newpowerful.github.io/random-letters/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="随机字母生成器 · 云端同步记录">
+<meta property="og:description" content="支持2-5位随机字母，自动排除已生成组合，云端同步跨设备共享，可排除自定义字母、手动预留、一键复制转小写。">
+<meta property="og:url" content="https://newpowerful.github.io/random-letters/">
+<meta property="og:site_name" content="随机字母生成器">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="随机字母生成器 · 云端同步记录">
+<meta name="twitter:description" content="2-5位随机字母生成，云端记录不重复，跨设备同步。">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "随机字母生成器",
+  "url": "https://newpowerful.github.io/random-letters/",
+  "description": "在线随机字母生成器，支持2至5位字母组合，自动排除已生成记录，云端同步跨设备共享。",
+  "applicationCategory": "UtilityApplication",
+  "operatingSystem": "All",
+  "inLanguage": "zh-CN",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: linear-gradient(145deg, #f0f4fa 0%, #e6ecf5 100%);
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; color: #1e293b; line-height: 1.4; -webkit-tap-highlight-color: transparent;
+  }
+  .app-card {
+    max-width: 720px; width: 100%;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 40px; padding: 28px 24px 32px;
+    box-shadow: 0 30px 50px -20px rgba(0,0,0,0.2), 0 10px 20px -8px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  h1 {
+    font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em;
+    color: #0f172a; display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  h1 span {
+    background: linear-gradient(145deg, #2563eb, #1e40af);
+    font-size: 1rem; padding: 5px 12px; border-radius: 60px;
+    color: white; font-weight: 500; line-height: 1; letter-spacing: normal;
+    box-shadow: 0 6px 12px -6px rgba(37,99,235,0.4);
+  }
+  .subhead {
+    color: #475569; font-size: 0.95rem; margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .subhead .dot { width: 5px; height: 5px; background: #94a3b8; border-radius: 50%; display: inline-block; }
+  .length-switch {
+    display: flex; background: #eef2f6; border-radius: 60px;
+    padding: 6px; margin-bottom: 20px; border: 1px solid #dbe1e9; gap: 4px; flex-wrap: wrap;
+  }
+  .length-btn {
+    flex: 1; min-width: 55px; padding: 10px 0; text-align: center;
+    font-weight: 600; font-size: 1rem; border-radius: 40px;
+    background: transparent; border: none; color: #4b5b6c;
+    cursor: pointer; transition: all 0.18s ease; font-family: inherit;
+    letter-spacing: 0.3px; border: 1px solid transparent;
+  }
+  .length-btn.active {
+    background: white; color: #1e40af;
+    box-shadow: 0 6px 14px -8px rgba(0,0,0,0.2);
+    border-color: #cdd9e9; font-weight: 700;
+  }
+  .length-btn:active { background: #dfe7f0; transform: scale(0.96); }
+  .exclude-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+  .exclude-row label { font-size: 0.85rem; font-weight: 600; color: #334155; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .exclude-input {
+    flex: 1; min-width: 140px; padding: 12px 16px;
+    border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-family: 'SF Mono','Fira Code',monospace;
+    font-size: 0.95rem; letter-spacing: 2px; color: #0b1e33; outline: none; transition: all 0.15s;
+  }
+  .exclude-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .exclude-input::placeholder { letter-spacing: 0; font-family: system-ui; font-size: 0.85rem; color: #94a3b8; }
+  .exclude-note { font-size: 0.75rem; color: #64748b; margin-bottom: 20px; padding-left: 2px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .exclude-note span { color: #2563eb; font-weight: 600; }
+  .manual-row { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+  .manual-input {
+    flex: 1; min-width: 140px; padding: 12px 16px;
+    border-radius: 40px; border: 1px solid #dbe1e9;
+    background: white; font-family: 'SF Mono','Fira Code',monospace;
+    font-size: 0.95rem; letter-spacing: 2px; color: #0b1e33;
+    outline: none; transition: all 0.15s; text-transform: uppercase;
+  }
+  .manual-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+  .manual-input::placeholder { letter-spacing: 0; font-family: system-ui; font-size: 0.85rem; color: #94a3b8; text-transform: none; }
+  .manual-btn {
+    padding: 12px 22px; border-radius: 40px; border: 1px solid #cdd9e9;
+    background: white; font-weight: 600; font-size: 0.9rem; color: #1e40af;
+    cursor: pointer; transition: all 0.15s; font-family: inherit; white-space: nowrap;
+  }
+  .manual-btn:active { background: #eff6ff; transform: scale(0.96); }
+  .result-area {
+    background: #f8fafd; border-radius: 30px; padding: 24px 20px;
+    margin-bottom: 20px; border: 1px solid #e2e8f0;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    display: flex; flex-direction: column; align-items: center; transition: background 0.2s;
+  }
+  .result-area.pending { background: #fffbf0; border-color: #fde68a; }
+  .result-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 2px; color: #64748b; font-weight: 500; margin-bottom: 10px; }
+  .result-area.pending .result-label { color: #b45309; }
+  .result-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .result-value {
+    font-size: 3.4rem; font-weight: 800;
+    font-family: 'SF Mono','Fira Code','Cascadia Code','Courier New',monospace;
+    color: #0b1e33; line-height: 1.1; word-break: break-all;
+    text-align: center; letter-spacing: 4px; margin: 4px 0; transition: all 0.15s ease;
+  }
+  .result-value.placeholder { color: #cbd5e1; font-weight: 500; letter-spacing: 2px; font-size: 1.8rem; }
+  .copy-btn {
+    background: white; border: 1px solid #dbe1e9; border-radius: 50%;
+    width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; cursor: pointer; color: #2563eb;
+    box-shadow: 0 6px 12px -8px rgba(0,0,0,0.15); transition: all 0.15s; flex-shrink: 0;
+  }
+  .copy-btn:active { transform: scale(0.92); background: #eff6ff; }
+  .copy-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .copy-hint { font-size: 0.75rem; color: #64748b; margin-top: 8px; min-height: 1.2em; }
+  .copy-hint.success { color: #059669; }
+  .copy-hint.error { color: #b91c1c; }
+  .confirm-row { display: none; gap: 10px; margin-top: 16px; width: 100%; max-width: 360px; }
+  .confirm-row.show { display: flex; }
+  .confirm-btn {
+    flex: 1; padding: 14px 18px; border-radius: 50px; border: none;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    font-family: inherit; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .confirm-btn:active { transform: scale(0.96); }
+  .confirm-btn.confirm { background: linear-gradient(145deg, #059669, #047857); color: white; box-shadow: 0 10px 16px -10px #05966980; }
+  .confirm-btn.confirm:disabled { opacity: 0.55; }
+  .confirm-btn.discard { background: white; border: 1px solid #dbe1e9; color: #64748b; }
+  .confirm-btn.discard:hover { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .pending-note { font-size: 0.75rem; color: #b45309; margin-top: 10px; display: none; align-items: center; gap: 4px; }
+  .pending-note.show { display: flex; }
+  .action-buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+  .btn {
+    flex: 1 1 170px; padding: 16px 20px; border-radius: 60px;
+    font-weight: 650; font-size: 1.05rem; border: none; cursor: pointer;
+    transition: all 0.2s ease; display: flex; align-items: center;
+    justify-content: center; gap: 8px; letter-spacing: 0.3px;
+    font-family: inherit; background: white; border: 1px solid #dbe1e9;
+    color: #1e293b; box-shadow: 0 6px 12px -10px rgba(0,0,0,0.1);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: linear-gradient(145deg, #2563eb, #1e40af); border: none; color: white; box-shadow: 0 12px 18px -10px #2563eb80; }
+  .btn.secondary:hover { background: #f1f6fd; border-color: #b8c9e0; }
+  .sync-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 20px; padding: 8px 12px;
+    background: #f1f6fd; border-radius: 40px; font-size: 0.78rem; color: #475569;
+  }
+  .sync-bar .sync-status { flex: 1; min-width: 120px; display: flex; align-items: center; gap: 6px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+  .sync-dot.on { background: #059669; }
+  .sync-dot.off { background: #cbd5e1; }
+  .sync-btn {
+    padding: 6px 14px; border-radius: 30px; border: 1px solid #dbe1e9;
+    background: white; font-size: 0.75rem; font-weight: 600;
+    color: #1e40af; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.15s;
+  }
+  .sync-btn:active { background: #e0edfe; transform: scale(0.95); }
+  .history-section { background: #f9fcff; border-radius: 26px; padding: 20px 18px; border: 1px solid #e6edf5; }
+  .history-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .history-header h2 { font-size: 1.15rem; font-weight: 650; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+  .history-count { background: #e2eaf5; padding: 4px 12px; border-radius: 40px; font-size: 0.8rem; font-weight: 600; color: #1e4b8c; }
+  .history-list {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 260px; overflow-y: auto; padding: 4px 2px 8px;
+    scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9;
+  }
+  .history-list::-webkit-scrollbar { width: 6px; }
+  .history-list::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+  .history-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; background: white; border-radius: 16px;
+    padding: 10px 14px; border: 1px solid #e9eef3; transition: all 0.15s; flex-wrap: wrap;
+  }
+  .history-item-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .history-code { font-family: 'SF Mono','Fira Code',monospace; font-weight: 700; font-size: 1.15rem; color: #0b1e33; letter-spacing: 2px; word-break: break-all; }
+  .history-time { font-size: 0.72rem; color: #94a3b8; white-space: nowrap; }
+  .history-copy {
+    background: #f1f6fd; border: 1px solid #dbe1e9; border-radius: 30px;
+    padding: 5px 12px; font-size: 0.78rem; font-weight: 600;
+    color: #1e40af; cursor: pointer; transition: all 0.15s;
+    font-family: inherit; white-space: nowrap; flex-shrink: 0;
+  }
+  .history-copy:active { background: #e0edfe; transform: scale(0.95); }
+  .empty-history { color: #94a3b8; font-style: italic; font-size: 0.9rem; padding: 16px 0; text-align: center; width: 100%; }
+  .status-bar { font-size: 0.75rem; color: #64748b; text-align: right; margin-top: 10px; min-height: 1.2em; }
+  .status-bar.error { color: #b91c1c; }
+  .status-bar.success { color: #059669; }
+  .footer-line {
+    margin-top: 16px; text-align: center; font-size: 0.7rem; color: #94a3b8;
+    line-height: 1.5; letter-spacing: 0.2px;
+  }
+  .footer-line a { color: #64748b; text-decoration: none; }
+  .footer-line a:hover { color: #2563eb; text-decoration: underline; }
+  @media (max-width: 500px) {
+    .app-card { padding: 22px 16px 26px; border-radius: 32px; }
+    h1 { font-size: 1.7rem; }
+    .result-value { font-size: 2.6rem; letter-spacing: 2px; }
+    .result-value.placeholder { font-size: 1.5rem; }
+    .length-btn { font-size: 0.9rem; min-width: 45px; }
+    .btn { padding: 14px 16px; font-size: 0.95rem; }
+    .history-code { font-size: 1rem; }
+    .copy-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+    .sync-bar { font-size: 0.72rem; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="app-card">
+  <header>
+    <h1>随机字母生成 <span>云端同步</span></h1>
+    <div class="subhead">
+      <span>先预览后入库</span><span class="dot"></span>
+      <span>跨设备共享</span><span class="dot"></span>
+      <span>自动排重</span><span class="dot"></span>
+      <span>一键复制</span>
+    </div>
+  </header>
+
+  <div class="length-switch" role="group" aria-label="选择字母位数">
+    <button class="length-btn" data-length="2">2位</button>
+    <button class="length-btn active" data-length="3">3位</button>
+    <button class="length-btn" data-length="4">4位</button>
+    <button class="length-btn" data-length="5">5位</button>
+  </div>
+
+  <div class="exclude-row">
+    <label>🚫 排除字母</label>
+    <input type="text" class="exclude-input" id="excludeInput"
+           placeholder="例如 A, E, I (逗号或空格分隔)" maxlength="200"
+           autocomplete="off" spellcheck="false">
+  </div>
+  <div class="exclude-note" id="excludeNote"></div>
+
+  <div class="manual-row">
+    <input type="text" class="manual-input" id="manualInput"
+           placeholder="手动写入保留组合（2-5位字母）" maxlength="5"
+           autocomplete="off" spellcheck="false">
+    <button class="manual-btn" id="manualAddBtn">＋ 写入预留</button>
+  </div>
+
+  <div class="result-area" id="resultArea">
+    <div class="result-label" id="resultLabel">当前预览</div>
+    <div class="result-row">
+      <div class="result-value placeholder" id="resultDisplay">— — —</div>
+      <button class="copy-btn" id="copyCurrentBtn" disabled
+              title="请先生成或确认写入一个组合" aria-label="复制当前组合">📋</button>
+    </div>
+    <div class="copy-hint" id="copyHint"></div>
+    <div class="confirm-row" id="confirmRow">
+      <button class="confirm-btn confirm" id="confirmBtn">✅ 确认使用并写入</button>
+      <button class="confirm-btn discard" id="discardBtn">✕ 放弃</button>
+    </div>
+    <div class="pending-note" id="pendingNote">⚠️ 当前组合尚未写入数据库，确认后才会保存</div>
+  </div>
+
+  <div class="action-buttons">
+    <button class="btn primary" id="generateBtn">🎲 生成新组合</button>
+    <button class="btn secondary" id="clearDisplayBtn">🧹 清空页面写入记录</button>
+  </div>
+
+  <div class="sync-bar">
+    <div class="sync-status">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">自动同步：开启（每15秒）</span>
+    </div>
+    <button class="sync-btn" id="manualRefreshBtn">🔄 立即刷新</button>
+    <button class="sync-btn" id="toggleSyncBtn">⏸ 暂停同步</button>
+  </div>
+
+  <section class="history-section" aria-label="已写入记录">
+    <div class="history-header">
+      <h2>📋 已写入记录 <span class="history-count" id="historyCount">0</span></h2>
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="empty-history">正在加载云端记录...</div>
+    </div>
+  </section>
+
+  <div class="status-bar" id="statusBar"></div>
+
+  <div class="footer-line">
+    © 2026 随机字母生成工具 · 友链：
+    <a href="https://jindate.com" target="_blank" rel="noopener noreferrer">Jindate</a> ·
+    <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a> ·
+    <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</main>
+
+<script>
+(function() {
+  const SUPABASE_URL = 'https://hatrmwihaulmhijcogda.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_yzVljpqrWNDdnsNUmAVo6g__bNin3tS';
+  const API_RECORDS = `${SUPABASE_URL}/rest/v1/records`;
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json'
+  };
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  let history = [];
+  let historyCodeSet = new Set();
+  let currentLength = 3;
+  let lastGenerated = null;
+  let pendingCode = null;
+  let pendingLength = 3;
+  let hiddenCodes = new Set();
+  let isBusy = false;
+  let syncEnabled = true;
+  let syncTimer = null;
+  const SYNC_INTERVAL = 15000;
+  let firstLoadDone = false;    // 首次拉取完成标记（用于隐藏首次历史展示）
+
+  const resultArea = document.getElementById('resultArea');
+  const resultLabel = document.getElementById('resultLabel');
+  const resultDisplay = document.getElementById('resultDisplay');
+  const copyCurrentBtn = document.getElementById('copyCurrentBtn');
+  const copyHint = document.getElementById('copyHint');
+  const confirmRow = document.getElementById('confirmRow');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const discardBtn = document.getElementById('discardBtn');
+  const pendingNote = document.getElementById('pendingNote');
+  const generateBtn = document.getElementById('generateBtn');
+  const clearDisplayBtn = document.getElementById('clearDisplayBtn');
+  const historyList = document.getElementById('historyList');
+  const historyCount = document.getElementById('historyCount');
+  const lengthBtns = document.querySelectorAll('.length-btn');
+  const excludeInput = document.getElementById('excludeInput');
+  const excludeNote = document.getElementById('excludeNote');
+  const manualInput = document.getElementById('manualInput');
+  const manualAddBtn = document.getElementById('manualAddBtn');
+  const statusBar = document.getElementById('statusBar');
+  const syncDot = document.getElementById('syncDot');
+  const syncText = document.getElementById('syncText');
+  const manualRefreshBtn = document.getElementById('manualRefreshBtn');
+  const toggleSyncBtn = document.getElementById('toggleSyncBtn');
+
+  function setStatus(msg, type) {
+    statusBar.textContent = msg;
+    statusBar.className = 'status-bar' + (type ? ' ' + type : '');
+  }
+
+  async function apiGetRecords() {
+    const url = `${API_RECORDS}?select=code,length,created_at&order=created_at.desc`;
+    const res = await fetch(url, { headers });
+    if (!res.ok) { const txt = await res.text(); throw new Error('查询失败: ' + txt); }
+    const data = await res.json();
+    return data.map(item => ({ code: item.code, time: new Date(item.created_at).getTime() }));
+  }
+
+  async function apiInsertRecord(code, length) {
+    const res = await fetch(API_RECORDS, {
+      method: 'POST',
+      headers: { ...headers, 'Prefer': 'return=representation' },
+      body: JSON.stringify({ code, length })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      if (res.status === 409 || (err.message && err.message.includes('duplicate'))) throw new Error('DUPLICATE');
+      throw new Error(err.message || '写入失败');
+    }
+    return res.json();
+  }
+
+  // 拉取云端记录。silent=true 为轮询。firstLoad=true 时隐藏展示但不影响去重集合。
+  async function loadHistory(silent = false, isFirstLoad = false) {
+    if (!silent) setStatus('正在加载云端记录...');
+    try {
+      const records = await apiGetRecords();
+      const oldCount = history.length;
+      history = records;
+      rebuildSet(); // 始终更新排除集合
+
+      if (isFirstLoad) {
+        // 首次加载：不展示记录，只更新计数为 0，列表显示提示
+        historyCount.textContent = '0';
+        historyList.innerHTML = '<div class="empty-history">默认隐藏历史记录，点击“立即刷新”可查看</div>';
+        setStatus(`已同步云端记录：${history.length} 条（当前已隐藏展示）`, 'success');
+        firstLoadDone = true;
+        return;
+      }
+
+      updateHistoryDisplay();
+      if (!silent) setStatus(`已同步云端记录：${history.length} 条`, 'success');
+      else if (history.length !== oldCount) setStatus(`云端有更新，当前 ${history.length} 条`, 'success');
+    } catch (e) {
+      console.warn(e);
+      if (!silent) {
+        history = []; rebuildSet(); updateHistoryDisplay();
+        setStatus('云端加载失败，请检查网络或 Key 配置', 'error');
+      }
+    }
+  }
+
+  function rebuildSet() { historyCodeSet = new Set(history.map(item => item.code)); }
+
+  function startSync() {
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(() => { if (syncEnabled && !isBusy) loadHistory(true, false); }, SYNC_INTERVAL);
+    updateSyncUI();
+  }
+  function stopSync() { if (syncTimer) { clearInterval(syncTimer); syncTimer = null; } updateSyncUI(); }
+  function updateSyncUI() {
+    if (syncEnabled) {
+      syncDot.classList.add('on'); syncDot.classList.remove('off');
+      syncText.textContent = '自动同步：开启（每15秒）';
+      toggleSyncBtn.textContent = '⏸ 暂停同步';
+    } else {
+      syncDot.classList.add('off'); syncDot.classList.remove('on');
+      syncText.textContent = '自动同步：已暂停';
+      toggleSyncBtn.textContent = '▶ 开启同步';
+    }
+  }
+
+  function getExcludedLetters() {
+    const raw = excludeInput.value || '';
+    const parts = raw.toUpperCase().split(/[\s,，、;；]+/).filter(Boolean);
+    const excluded = new Set();
+    parts.forEach(p => { for (const ch of p) { if (ch >= 'A' && ch <= 'Z') excluded.add(ch); } });
+    return excluded;
+  }
+  function getAvailableAlphabet() {
+    const excluded = getExcludedLetters();
+    return ALPHABET.split('').filter(ch => !excluded.has(ch)).join('');
+  }
+  function updateExcludeNote() {
+    const excluded = getExcludedLetters();
+    const available = getAvailableAlphabet();
+    if (excluded.size > 0) excludeNote.innerHTML = `已排除 <span>${excluded.size}</span> 个字母，可用字母 <span>${available.length}</span> 个`;
+    else excludeNote.innerHTML = `可用字母 <span>${ALPHABET.length}</span> 个（A-Z）`;
+    if (available.length === 0) excludeNote.innerHTML = '<span style="color:#b91c1c">⚠️ 所有字母都被排除，无法生成</span>';
+  }
+
+  function generateRandomLetters(length, alphabet) {
+    let result = '';
+    for (let i = 0; i < length; i++) result += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return result;
+  }
+  function generateUniqueCombination(length) {
+    const available = getAvailableAlphabet();
+    if (available.length === 0) return { error: '所有字母已被排除，无法生成' };
+    const maxPossible = Math.pow(available.length, length);
+    if (historyCodeSet.size >= maxPossible) return { error: `当前 ${length} 位组合已全部用完（可用字母 ${available.length} 个，共 ${maxPossible} 种）` };
+    for (let attempt = 0; attempt < 2000; attempt++) {
+      const candidate = generateRandomLetters(length, available);
+      if (!historyCodeSet.has(candidate)) return { code: candidate };
+    }
+    return { error: '生成失败，请尝试清空记录或调整排除字母' };
+  }
+
+  function previewNew() {
+    const result = generateUniqueCombination(currentLength);
+    if (result.error) { alert(result.error); return; }
+    pendingCode = result.code;
+    pendingLength = currentLength;
+    lastGenerated = null;
+    resultArea.classList.add('pending');
+    resultLabel.textContent = '预览中（未入库）';
+    resultDisplay.textContent = pendingCode;
+    resultDisplay.classList.remove('placeholder');
+    confirmRow.classList.add('show');
+    pendingNote.classList.add('show');
+    copyCurrentBtn.disabled = false;
+    copyHint.textContent = ''; copyHint.className = 'copy-hint';
+    setStatus('已生成预览，请确认是否写入数据库');
+  }
+
+  async function confirmPending() {
+    if (!pendingCode) return;
+    const code = pendingCode, len = pendingLength;
+    isBusy = true; confirmBtn.disabled = true; confirmBtn.textContent = '写入中...';
+    try {
+      await apiInsertRecord(code, len);
+      const newRecord = { code, time: Date.now() };
+      history.unshift(newRecord);
+      historyCodeSet.add(code);
+      lastGenerated = newRecord;
+      pendingCode = null; pendingLength = null;
+      resultArea.classList.remove('pending');
+      resultLabel.textContent = '当前组合';
+      resultDisplay.textContent = code;
+      resultDisplay.classList.remove('placeholder');
+      confirmRow.classList.remove('show');
+      pendingNote.classList.remove('show');
+      copyCurrentBtn.disabled = false;
+
+      // 首次打开隐藏了旧记录，但本次新确认的记录应立即展示
+      // 清空 firstLoadDone 的隐藏效果，展示所有记录 + 新记录
+      firstLoadDone = false;
+      updateHistoryDisplay();
+      setStatus(`已确认并写入数据库：${code}`, 'success');
+    } catch (e) {
+      if (e.message === 'DUPLICATE') { await loadHistory(true, false); alert('该组合已被其他设备占用，请重新生成'); }
+      else alert('写入失败：' + e.message);
+    } finally {
+      isBusy = false; confirmBtn.disabled = false; confirmBtn.textContent = '✅ 确认使用并写入';
+    }
+  }
+
+  function discardPending() {
+    pendingCode = null; pendingLength = null;
+    resultArea.classList.remove('pending');
+    resultLabel.textContent = '当前预览';
+    resultDisplay.textContent = '— — —';
+    resultDisplay.classList.add('placeholder');
+    confirmRow.classList.remove('show');
+    pendingNote.classList.remove('show');
+    copyCurrentBtn.disabled = !lastGenerated;
+    copyHint.textContent = ''; copyHint.className = 'copy-hint';
+    setStatus('已放弃本次预览，未写入数据库');
+  }
+
+  async function manualAdd() {
+    const raw = manualInput.value.trim().toUpperCase();
+    if (!/^[A-Z]{2,5}$/.test(raw)) { alert('请输入 2-5 位字母（A-Z）'); return; }
+    if (historyCodeSet.has(raw)) { alert('该组合已存在，无需重复写入'); return; }
+    isBusy = true;
+    try {
+      await apiInsertRecord(raw, raw.length);
+      await loadHistory(true, false);
+      manualInput.value = '';
+      setStatus(`已写入预留组合：${raw}`, 'success');
+    } catch (e) {
+      if (e.message === 'DUPLICATE') alert('该组合已存在');
+      else alert('写入失败：' + e.message);
+    } finally { isBusy = false; }
+  }
+
+  function updateHistoryDisplay() {
+    // 若处于“首次打开隐藏历史”状态，则仍显示隐藏提示，除非用户主动刷新/新写入
+    if (firstLoadDone) {
+      historyCount.textContent = '0';
+      historyList.innerHTML = '<div class="empty-history">默认已隐藏历史记录，点击“立即刷新”可查看</div>';
+      return;
+    }
+
+    const visible = history.filter(item => !hiddenCodes.has(item.code));
+    historyCount.textContent = visible.length;
+    if (visible.length === 0) {
+      historyList.innerHTML = '<div class="empty-history">暂无显示记录（数据库中的记录已保留，刷新页面可重新加载）</div>';
+      return;
+    }
+    historyList.innerHTML = visible.map(item => `<div class="history-item">
+      <div class="history-item-left">
+        <span class="history-code">${item.code}</span>
+        <span class="history-time">${formatTime(item.time)}</span>
+      </div>
+      <button class="history-copy" data-code="${item.code}" title="复制并转小写">📋 复制</button>
+    </div>`).join('');
+  }
+
+  function updateCopyButtonState() { copyCurrentBtn.disabled = !(pendingCode || lastGenerated); }
+  function formatTime(ts) {
+    const d = new Date(ts), pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  async function copyText(text) {
+    if (typeof text !== 'string') return false;
+    const lower = text.toLowerCase();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(lower);
+        return true;
+      }
+      throw new Error('clipboard API 不可用');
+    } catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lower; ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e2) { return false; }
+    }
+  }
+
+  async function handleCopy(text, hintEl) {
+    const ok = await copyText(text);
+    if (hintEl) {
+      hintEl.textContent = ok ? `已复制：${text.toLowerCase()}（小写）` : '复制失败，请手动选择复制';
+      hintEl.className = 'copy-hint ' + (ok ? 'success' : 'error');
+      if (ok) setTimeout(() => {
+        if (hintEl.textContent.startsWith('已复制')) { hintEl.textContent = ''; hintEl.className = 'copy-hint'; }
+      }, 2500);
+    }
+  }
+
+  function clearDisplayOnly() {
+    // 首次打开隐藏状态时，点击清空等价于不展示也不清库，直接提示即可
+    if (firstLoadDone) {
+      alert('默认已隐藏历史记录，无需再次清空显示；点击“立即刷新”可查看云端记录。');
+      return;
+    }
+
+    if (history.length === 0) {
+      if (pendingCode) alert('当前没有已写入记录；页面上的预览组合尚未入库，如需清除请点击“✕ 放弃”。');
+      else alert('暂未写入任何记录，无需清空。');
+      return;
+    }
+    const visibleCount = history.filter(item => !hiddenCodes.has(item.code)).length;
+    if (visibleCount === 0) {
+      alert('页面上的已写入记录已经清空显示（数据库记录仍在），刷新页面可重新加载。');
+      return;
+    }
+    const msg = pendingCode
+      ? `将仅清空页面上的 ${visibleCount} 条已写入记录显示（数据库永久保留）。\n当前预览组合（${pendingCode}）不受影响，如需清除请单独点“✕ 放弃”。\n\n确定继续？`
+      : `将仅清空页面上的 ${visibleCount} 条已写入记录显示，数据库中的记录会永久保留，刷新页面可重新加载。\n\n确定继续？`;
+    if (!confirm(msg)) return;
+    history.forEach(item => hiddenCodes.add(item.code));
+    lastGenerated = null;
+    if (!pendingCode) {
+      resultDisplay.textContent = '— — —';
+      resultDisplay.classList.add('placeholder');
+    }
+    updateHistoryDisplay();
+    updateCopyButtonState();
+    copyHint.textContent = ''; copyHint.className = 'copy-hint';
+    setStatus('已清空页面显示（数据库记录未删除）', 'success');
+  }
+
+  function setLength(length) {
+    if (currentLength === length) return;
+    currentLength = length;
+    lengthBtns.forEach(btn => {
+      const len = parseInt(btn.dataset.length, 10);
+      btn.classList.toggle('active', len === length);
+    });
+    if (pendingCode) discardPending();
+  }
+
+  lengthBtns.forEach(btn => btn.addEventListener('click', () => setLength(parseInt(btn.dataset.length, 10))));
+  generateBtn.addEventListener('click', previewNew);
+  confirmBtn.addEventListener('click', confirmPending);
+  discardBtn.addEventListener('click', discardPending);
+  clearDisplayBtn.addEventListener('click', clearDisplayOnly);
+  manualAddBtn.addEventListener('click', manualAdd);
+
+  copyCurrentBtn.addEventListener('click', () => {
+    const text = pendingCode || (lastGenerated && lastGenerated.code);
+    if (!text) {
+      copyHint.textContent = '请先生成或确认写入一个组合';
+      copyHint.className = 'copy-hint error';
+      setTimeout(() => {
+        if (copyHint.textContent === '请先生成或确认写入一个组合') {
+          copyHint.textContent = '';
+          copyHint.className = 'copy-hint';
+        }
+      }, 2000);
+      return;
+    }
+    handleCopy(text, copyHint);
+  });
+
+  historyList.addEventListener('click', (e) => {
+    const btn = e.target.closest('.history-copy');
+    if (!btn) return;
+    const code = btn.getAttribute('data-code');
+    if (!code) return;
+    const originalText = btn.textContent;
+    copyText(code).then(ok => {
+      btn.textContent = ok ? '✓ 已复制' : '✗ 失败';
+      setTimeout(() => { btn.textContent = originalText; }, 1500);
+    });
+  });
+
+  excludeInput.addEventListener('input', updateExcludeNote);
+
+  // 手动刷新：解除首次隐藏，正式展示全部记录
+  manualRefreshBtn.addEventListener('click', async () => {
+    if (isBusy) { setStatus('正在写入中，请稍后再刷新', 'error'); return; }
+    firstLoadDone = false; // 用户主动刷新，退出隐藏态
+    await loadHistory(false, false);
+  });
+
+  toggleSyncBtn.addEventListener('click', () => {
+    syncEnabled = !syncEnabled;
+    if (syncEnabled) startSync(); else stopSync();
+    updateSyncUI();
+  });
+
+  (async function init() {
+    setLength(3);
+    updateExcludeNote();
+    resultDisplay.textContent = '— — —';
+    resultDisplay.classList.add('placeholder');
+    updateCopyButtonState();
+    // 首次加载：隐藏记录展示，但拉取并填充去重集合
+    await loadHistory(false, true);
+    // 不自动设置 lastGenerated，保持复制按钮禁用
+    startSync();
+  })();
+})();
+</script>
+</body>
+</html>
