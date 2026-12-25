@@ -8,11 +8,11 @@
 <meta name="keywords" content="随机字母生成器,随机字母,不重复字母,字母组合生成,2位字母,3位字母,4位字母,5位字母,云端记录,跨设备同步">
 <meta name="author" content="Random Creative">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://newpowerful.github.io/random-letters/">
+<link rel="canonical" href="https://zm.hdte.cn/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="随机字母生成器 · 云端同步记录">
 <meta property="og:description" content="支持2-5位随机字母，自动排除已生成组合，云端同步跨设备共享，可排除自定义字母、手动预留、一键复制转小写。">
-<meta property="og:url" content="https://newpowerful.github.io/random-letters/">
+<meta property="og:url" content="https://zm.hdte.cn/">
 <meta property="og:site_name" content="随机字母生成器">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="随机字母生成器 · 云端同步记录">
@@ -22,7 +22,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "随机字母生成器",
-  "url": "https://newpowerful.github.io/random-letters/",
+  "url": "https://zm.hdte.cn/",
   "description": "在线随机字母生成器，支持2至5位字母组合，自动排除已生成记录，云端同步跨设备共享。",
   "applicationCategory": "UtilityApplication",
   "operatingSystem": "All",
@@ -536,16 +536,35 @@
     const raw = manualInput.value.trim().toUpperCase();
     if (!/^[A-Z]{2,5}$/.test(raw)) { alert('请输入 2-5 位字母（A-Z）'); return; }
     if (historyCodeSet.has(raw)) { alert('该组合已存在，无需重复写入'); return; }
+
     isBusy = true;
+    manualAddBtn.disabled = true;
+    manualAddBtn.textContent = '写入中...';
+
     try {
       await apiInsertRecord(raw, raw.length);
-      await loadHistory(true, false);
+
+      // 写入成功后立即更新本地记录与页面显示，不等待二次拉取
+      const newRecord = { code: raw, time: Date.now() };
+      history.unshift(newRecord);
+      historyCodeSet.add(raw);
+      firstLoadDone = false;   // 退出首次隐藏态
+      hiddenCodes.clear();     // 确保清空隐藏后新记录可见
+      updateHistoryDisplay();
+
       manualInput.value = '';
       setStatus(`已写入预留组合：${raw}`, 'success');
+
+      // 后台静默校对云端最新数据
+      loadHistory(true, false);
     } catch (e) {
       if (e.message === 'DUPLICATE') alert('该组合已存在');
       else alert('写入失败：' + e.message);
-    } finally { isBusy = false; }
+    } finally {
+      isBusy = false;
+      manualAddBtn.disabled = false;
+      manualAddBtn.textContent = '＋ 写入预留';
+    }
   }
 
   function updateHistoryDisplay() {
