@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /data.html
-Sitemap: https://newpowerful.github.io/random-letters/sitemap.xml
+Sitemap: https://zm.hdte.cn/sitemap.xml
